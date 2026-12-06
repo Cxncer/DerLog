@@ -1,0 +1,24 @@
+# Rebuilds the offline web bundle and runs the fixture checks on every push to main.
+# This is the web half of the release: no Android SDK and no signing material, so it
+# never needs the release keystore or any secret. A broken commit fails here.
+name: checks
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  bundle-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
